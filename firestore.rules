@@ -1,0 +1,323 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'amirah.zakiyyah.2504126@students.um.ac.id' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidRole(role) {
+      return role is string && role.size() <= 30 && role in ['sekretaris1', 'pimpinan1', 'pengolah1', 'arsiparis1'];
+    }
+
+    // --- Archive Blueprint Validator ---
+    function isValidArchive(data) {
+      return data.keys().hasAll([
+        'id',
+        'workspaceId',
+        'type',
+        'letterNumber',
+        'subject',
+        'originOrDestination',
+        'letterDate',
+        'receivedDate',
+        'classificationCode',
+        'urgency',
+        'bodyText',
+        'disposedTo',
+        'dispositionDate',
+        'processStatus',
+        'dispositionInstruction',
+        'retentionStartYear',
+        'retentionEndYear',
+        'finalFate',
+        'archiveStatus',
+        'archivistNotes',
+        'createdBy',
+        'lastEditedByRole',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'workspaceId',
+        'type',
+        'letterNumber',
+        'subject',
+        'originOrDestination',
+        'letterDate',
+        'receivedDate',
+        'classificationCode',
+        'urgency',
+        'bodyText',
+        'attachmentName',
+        'attachmentDataUrl',
+        'disposedTo',
+        'dispositionDate',
+        'processStatus',
+        'dispositionInstruction',
+        'retentionStartYear',
+        'retentionEndYear',
+        'finalFate',
+        'archiveStatus',
+        'archivistNotes',
+        'destroyedAt',
+        'destructionMinutesNumber',
+        'createdBy',
+        'lastEditedByRole',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.id) &&
+      data.workspaceId == 'arsiphub-main' &&
+      data.type is string && data.type.size() <= 10 && data.type in ['masuk', 'keluar'] &&
+      data.letterNumber is string && data.letterNumber.size() >= 1 && data.letterNumber.size() <= 120 &&
+      data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 300 &&
+      data.originOrDestination is string && data.originOrDestination.size() >= 1 && data.originOrDestination.size() <= 200 &&
+      data.letterDate is string && data.letterDate.size() >= 4 && data.letterDate.size() <= 20 &&
+      data.receivedDate is string && data.receivedDate.size() >= 4 && data.receivedDate.size() <= 20 &&
+      data.classificationCode is string && data.classificationCode.size() >= 1 && data.classificationCode.size() <= 40 &&
+      data.urgency is string && data.urgency.size() <= 20 && data.urgency in ['Biasa', 'Penting', 'Segera', 'Rahasia'] &&
+      data.bodyText is string && data.bodyText.size() <= 10000 &&
+      (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 255)) &&
+      (!('attachmentDataUrl' in data) || (data.attachmentDataUrl is string && data.attachmentDataUrl.size() <= 600000)) &&
+      data.disposedTo is string && data.disposedTo.size() <= 120 &&
+      data.dispositionDate is string && data.dispositionDate.size() <= 20 &&
+      data.processStatus is string && data.processStatus.size() <= 40 && data.processStatus in ['Menunggu Disposisi', 'Sedang Diproses', 'Selesai', 'Diarsipkan'] &&
+      data.dispositionInstruction is string && data.dispositionInstruction.size() <= 2000 &&
+      data.retentionStartYear is int && data.retentionStartYear >= 1900 && data.retentionStartYear <= 2200 &&
+      data.retentionEndYear is int && data.retentionEndYear >= 1900 && data.retentionEndYear <= 2200 &&
+      data.retentionEndYear >= data.retentionStartYear &&
+      data.finalFate is string && data.finalFate.size() <= 30 && data.finalFate in ['Musnah', 'Permanen', 'Dinilai Kembali'] &&
+      data.archiveStatus is string && data.archiveStatus.size() <= 30 && data.archiveStatus in ['Aktif', 'Inaktif', 'Diperbaiki', 'Dimusnahkan'] &&
+      data.archivistNotes is string && data.archivistNotes.size() <= 2000 &&
+      (!('destroyedAt' in data) || (data.destroyedAt is string && data.destroyedAt.size() <= 20)) &&
+      (!('destructionMinutesNumber' in data) || (data.destructionMinutesNumber is string && data.destructionMinutesNumber.size() <= 100)) &&
+      isValidRole(data.createdBy) &&
+      isValidRole(data.lastEditedByRole) &&
+      data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidReportSettings(data) {
+      return data.keys().hasAll([
+        'institutionName',
+        'unitName',
+        'institutionAddress',
+        'city',
+        'reportNumber',
+        'leaderName',
+        'leaderNip',
+        'archivistName',
+        'archivistNip',
+        'updatedByUid',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'institutionName',
+        'unitName',
+        'institutionAddress',
+        'city',
+        'reportNumber',
+        'leaderName',
+        'leaderNip',
+        'archivistName',
+        'archivistNip',
+        'updatedByUid',
+        'updatedAt'
+      ]) &&
+      data.institutionName is string && data.institutionName.size() >= 1 && data.institutionName.size() <= 200 &&
+      data.unitName is string && data.unitName.size() >= 1 && data.unitName.size() <= 200 &&
+      data.institutionAddress is string && data.institutionAddress.size() >= 1 && data.institutionAddress.size() <= 300 &&
+      data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+      data.reportNumber is string && data.reportNumber.size() >= 1 && data.reportNumber.size() <= 100 &&
+      data.leaderName is string && data.leaderName.size() >= 1 && data.leaderName.size() <= 120 &&
+      data.leaderNip is string && data.leaderNip.size() >= 1 && data.leaderNip.size() <= 60 &&
+      data.archivistName is string && data.archivistName.size() >= 1 && data.archivistName.size() <= 120 &&
+      data.archivistNip is string && data.archivistNip.size() >= 1 && data.archivistNip.size() <= 60 &&
+      data.updatedByUid is string && data.updatedByUid == request.auth.uid &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'activeRole', 'createdAt', 'updatedAt']) &&
+      data.keys().hasOnly(['uid', 'activeRole', 'createdAt', 'updatedAt']) &&
+      data.uid is string && data.uid == userId &&
+      isValidRole(data.activeRole) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // --- Health Check ---
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // --- Admin Registry (read-only by owner) ---
+    match /admins/{adminUid} {
+      allow get: if isOwner(adminUid);
+      allow list, write: if false;
+    }
+
+    // --- Archives Collection ---
+    match /archives/{archiveId} {
+      allow get: if isVerifiedUser() && isValidId(archiveId);
+      allow list: if isVerifiedUser() && resource.data.workspaceId == 'arsiphub-main';
+
+      allow create: if isVerifiedUser() &&
+        isValidId(archiveId) &&
+        isValidArchive(incoming()) &&
+        incoming().id == archiveId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(archiveId) &&
+        isValidArchive(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().workspaceId == existing().workspaceId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().archiveStatus != 'Dimusnahkan' || isAdmin()) &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'type',
+            'letterNumber',
+            'subject',
+            'originOrDestination',
+            'letterDate',
+            'receivedDate',
+            'classificationCode',
+            'urgency',
+            'bodyText',
+            'attachmentName',
+            'attachmentDataUrl',
+            'disposedTo',
+            'dispositionDate',
+            'processStatus',
+            'dispositionInstruction',
+            'retentionStartYear',
+            'retentionEndYear',
+            'finalFate',
+            'archiveStatus',
+            'archivistNotes',
+            'destroyedAt',
+            'destructionMinutesNumber',
+            'lastEditedByRole',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'disposedTo',
+            'dispositionDate',
+            'processStatus',
+            'dispositionInstruction',
+            'lastEditedByRole',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'letterNumber',
+            'originOrDestination',
+            'subject',
+            'retentionStartYear',
+            'retentionEndYear',
+            'finalFate',
+            'archiveStatus',
+            'archivistNotes',
+            'destroyedAt',
+            'destructionMinutesNumber',
+            'lastEditedByRole',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(archiveId) &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // --- Shared Report Settings ---
+    match /settings/{settingId} {
+      allow get: if isVerifiedUser() && settingId == 'report_config';
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        settingId == 'report_config' &&
+        isValidReportSettings(incoming());
+      allow update: if isVerifiedUser() &&
+        settingId == 'report_config' &&
+        isValidReportSettings(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'institutionName',
+          'unitName',
+          'institutionAddress',
+          'city',
+          'reportNumber',
+          'leaderName',
+          'leaderNip',
+          'archivistName',
+          'archivistNip',
+          'updatedByUid',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // --- User Role Profile (PII-free, strict owner access) ---
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['activeRole', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

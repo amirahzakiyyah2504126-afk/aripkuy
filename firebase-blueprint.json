@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "Archive": {
+      "title": "Archive",
+      "description": "Surat masuk, surat keluar, disposisi pimpinan, jadwal retensi, dan catatan pemusnahan arsip.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID unik dokumen arsip"
+        },
+        "workspaceId": {
+          "type": "string",
+          "enum": ["arsiphub-main"],
+          "maxLength": 32,
+          "description": "Identitas workspace ArsipHub"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["masuk", "keluar"],
+          "maxLength": 10,
+          "description": "Jenis surat: masuk atau keluar"
+        },
+        "letterNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nomor resmi surat"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Perihal surat"
+        },
+        "originOrDestination": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Instansi pengirim atau tujuan"
+        },
+        "letterDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Tanggal surat format YYYY-MM-DD"
+        },
+        "receivedDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Tanggal diterima format YYYY-MM-DD"
+        },
+        "classificationCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Kode klasifikasi arsip"
+        },
+        "urgency": {
+          "type": "string",
+          "enum": ["Biasa", "Penting", "Segera", "Rahasia"],
+          "maxLength": 20,
+          "description": "Sifat surat"
+        },
+        "bodyText": {
+          "type": "string",
+          "maxLength": 10000,
+          "description": "Isi pokok / naskah surat"
+        },
+        "attachmentName": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Nama berkas lampiran"
+        },
+        "attachmentDataUrl": {
+          "type": "string",
+          "maxLength": 600000,
+          "description": "Data URL berkas lampiran"
+        },
+        "disposedTo": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Unit tujuan disposisi"
+        },
+        "dispositionDate": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Tanggal disposisi"
+        },
+        "processStatus": {
+          "type": "string",
+          "enum": ["Menunggu Disposisi", "Sedang Diproses", "Selesai", "Diarsipkan"],
+          "maxLength": 40,
+          "description": "Status pemrosesan surat"
+        },
+        "dispositionInstruction": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Instruksi pimpinan / tindak lanjut"
+        },
+        "retentionStartYear": {
+          "type": "integer",
+          "description": "Tahun awal masa simpan arsip"
+        },
+        "retentionEndYear": {
+          "type": "integer",
+          "description": "Tahun akhir retensi / pemusnahan"
+        },
+        "finalFate": {
+          "type": "string",
+          "enum": ["Musnah", "Permanen", "Dinilai Kembali"],
+          "maxLength": 30,
+          "description": "Nasib akhir arsip"
+        },
+        "archiveStatus": {
+          "type": "string",
+          "enum": ["Aktif", "Inaktif", "Diperbaiki", "Dimusnahkan"],
+          "maxLength": 30,
+          "description": "Status siklus hidup arsip"
+        },
+        "archivistNotes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Catatan arsiparis / berita acara"
+        },
+        "destroyedAt": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Tanggal pemusnahan arsip"
+        },
+        "destructionMinutesNumber": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Nomor berita acara pemusnahan"
+        },
+        "createdBy": {
+          "type": "string",
+          "enum": ["sekretaris1", "pimpinan1", "pengolah1", "arsiparis1"],
+          "maxLength": 30,
+          "description": "Peran pembuat arsip"
+        },
+        "lastEditedByRole": {
+          "type": "string",
+          "enum": ["sekretaris1", "pimpinan1", "pengolah1", "arsiparis1"],
+          "maxLength": 30,
+          "description": "Peran terakhir yang mengubah dokumen"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID Firebase pembuat dokumen"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "type",
+        "letterNumber",
+        "subject",
+        "originOrDestination",
+        "letterDate",
+        "receivedDate",
+        "classificationCode",
+        "urgency",
+        "bodyText",
+        "disposedTo",
+        "dispositionDate",
+        "processStatus",
+        "dispositionInstruction",
+        "retentionStartYear",
+        "retentionEndYear",
+        "finalFate",
+        "archiveStatus",
+        "archivistNotes",
+        "createdBy",
+        "lastEditedByRole",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportSettings": {
+      "title": "ReportSettings",
+      "description": "Pengaturan kop surat dan pejabat penandatangan laporan otomatis.",
+      "type": "object",
+      "properties": {
+        "institutionName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "unitName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "institutionAddress": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reportNumber": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "leaderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "leaderNip": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "archivistName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "archivistNip": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "institutionName",
+        "unitName",
+        "institutionAddress",
+        "city",
+        "reportNumber",
+        "leaderName",
+        "leaderNip",
+        "archivistName",
+        "archivistNip",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "UserSessionProfile": {
+      "title": "UserSessionProfile",
+      "description": "Profil peran kerja aktif pengguna (tanpa PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "activeRole": {
+          "type": "string",
+          "enum": ["sekretaris1", "pimpinan1", "pengolah1", "arsiparis1"],
+          "maxLength": 30
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "activeRole", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/archives/{archiveId}": {
+      "schema": { "$ref": "#/entities/Archive" },
+      "description": "Koleksi utama seluruh surat masuk, keluar, disposisi, dan retensi arsip yang tersinkronisasi real-time antar perangkat."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ReportSettings" },
+      "description": "Dokumen konfigurasi kop surat dan pejabat penandatangan laporan."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSessionProfile" },
+      "description": "Profil peran aktif pengguna terisolasi per UID."
+    }
+  }
+}

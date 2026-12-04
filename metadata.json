@@ -1,0 +1,8 @@
+{
+  "name": "ArsipHub — Sistem Arsip, Persuratan & Laporan Otomatis",
+  "description": "Platform manajemen surat masuk, surat keluar, disposisi pimpinan, jadwal retensi dan pemusnahan arsip dengan output laporan PDF otomatis dan ekspor Excel multi-sheet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
